@@ -1,0 +1,13 @@
+services:
+  db:
+    image: postgis/postgis:16-3.4
+    environment:
+      POSTGRES_DB: riskgate
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres     # local development only
+    ports:
+      - "127.0.0.1:5432:5432"         # loopback only
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+volumes:
+  pgdata:

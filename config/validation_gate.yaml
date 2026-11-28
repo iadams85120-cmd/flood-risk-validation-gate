@@ -1,0 +1,31 @@
+# Pre-registered validation gate.
+#
+# These thresholds were written down before any candidate layer was scored, and
+# they don't move after results come in. A layer has to clear ALL of them to be
+# used as a flood-risk signal. Changing a threshold means a new version of this
+# file and a new run, never an edit to an old scorecard.
+
+version: 1
+
+bootstrap:
+  replicates: 1000
+  seed: 20260917
+  block: county          # resample whole counties so neighbors can't fake certainty
+  ci: 0.95
+
+target:
+  metric: claims_per_1k_housing_units   # NFIP paid claims / ACS housing units * 1000
+  min_housing_units: 1
+
+thresholds:
+  spearman_ci_lower_gt: 0.10      # rank agreement must be positive and not trivially small
+  auc_gt: 0.55                     # beats a coin flip at telling claim / no-claim areas apart
+  top_decile_lift_ci_lower_gt: 1.0 # riskiest 10% must really have more claims than the safest 10%
+  top_decile_paid_capture_gt: 0.20 # riskiest 10% of areas must hold over 20% of paid losses
+
+# Lift compares the top score decile's claim rate to the bottom decile's. When
+# the bottom decile has almost no claims, that ratio explodes and its interval
+# means nothing. In that case lift is reported but marked uninterpretable, and
+# it cannot count as a pass.
+lift_interpretability:
+  max_ci_ratio: 20                 # upper / lower bound of the lift CI
